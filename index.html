@@ -4,9 +4,27 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#ffd9a8" />
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Slunce v duši — 1 minuta klidu</title>
-<meta name="description" content="Slunce v duši: jedna minuta klidného dýchání. Nádech na čtyři, výdech na šest." />
+<meta name="description" content="Slunce v duši: jedna minuta klidného dýchání. Nádech na čtyři, výdech na šest. Zdarma od Pipap." />
+<link rel="canonical" href="https://314pap.github.io/slunce-v-dusi/" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="cs_CZ" />
+<meta property="og:site_name" content="Pipap" />
+<meta property="og:title" content="Slunce v duši — 1 minuta klidu" />
+<meta property="og:description" content="Sedni si, dýchej se sluncem a na chvíli zpomal. Nádech 4, výdech 6. Zdarma." />
+<meta property="og:url" content="https://314pap.github.io/slunce-v-dusi/" />
+<meta property="og:image" content="https://314pap.github.io/slunce-v-dusi/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Slunce v duši — 1 minuta klidu nad zelenými kopci při východu slunce" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Slunce v duši — 1 minuta klidu" />
+<meta name="twitter:description" content="Jedna minuta klidného dýchání se sluncem. Zdarma od Pipap." />
+<meta name="twitter:image" content="https://314pap.github.io/slunce-v-dusi/og-image.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -244,6 +262,17 @@
         Začít znovu
       </button>
     </div>
+
+    <div class="row">
+      <button class="btn-ghost" id="btnShare" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/></svg>
+        <span id="shareLabel">Sdílet klidnou chvíli</span>
+      </button>
+      <button class="btn-ghost" id="btnInstall" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>
+        Uložit na plochu
+      </button>
+    </div>
   </div>
 
   <section class="how" aria-label="Jak cvičení funguje">
@@ -287,6 +316,9 @@
       btnSound = document.getElementById('btnSound'),
       soundLabel = document.getElementById('soundLabel'),
       soundWaves = document.getElementById('soundWaves'),
+      btnShare = document.getElementById('btnShare'),
+      shareLabel = document.getElementById('shareLabel'),
+      btnInstall = document.getElementById('btnInstall'),
       breathsStat = document.getElementById('breathsStat'),
       chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
 
@@ -314,6 +346,25 @@
   var raf = null;
   var lastPhase = null, lastCycle = -1;
   var soundOn = false, audioCtx = null;
+
+  function saveSettings(){
+    try { localStorage.setItem('slunce-v-dusi-settings', JSON.stringify({ minutes: total / 60, sound: soundOn })); } catch (e) {}
+  }
+  function loadSettings(){
+    try {
+      var saved = JSON.parse(localStorage.getItem('slunce-v-dusi-settings') || '{}');
+      if ([1, 2, 3].indexOf(saved.minutes) !== -1){
+        total = saved.minutes * 60;
+        chips.forEach(function(c){ c.setAttribute('aria-pressed', parseInt(c.getAttribute('data-min'), 10) === saved.minutes ? 'true' : 'false'); });
+      }
+      if (saved.sound === true){
+        soundOn = true;
+        btnSound.setAttribute('aria-pressed', 'true');
+        soundLabel.textContent = 'Zvuk zapnutý';
+        soundWaves.setAttribute('opacity', '1');
+      }
+    } catch (e) {}
+  }
 
   function fmt(sec){
     sec = Math.max(0, Math.ceil(sec));
@@ -441,6 +492,7 @@
       if (state === 'running' || state === 'paused') return;
       chips.forEach(function(c){ c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
       total = parseInt(chip.getAttribute('data-min'), 10) * 60;
+      saveSettings();
       reset();
     });
   });
@@ -471,8 +523,46 @@
     btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     soundLabel.textContent = soundOn ? 'Zvuk zapnutý' : 'Zvuk vypnutý';
     soundWaves.setAttribute('opacity', soundOn ? '1' : '.25');
+    saveSettings();
     if (soundOn){ ensureAudio(); tone(659.25, 1.4, 0.05); }
   });
+
+  btnShare.addEventListener('click', function(){
+    var shareData = {
+      title: 'Slunce v duši — 1 minuta klidu',
+      text: 'Dárek pro klidnou chvíli ☀️ Slunce v duši — 1 minuta klidu. Stačí se posadit, dýchat se sluncem a na chvíli zpomalit.',
+      url: 'https://314pap.github.io/slunce-v-dusi/'
+    };
+    function copied(){
+      shareLabel.textContent = 'Odkaz zkopírovaný';
+      liveEl.textContent = 'Odkaz na Slunce v duši byl zkopírovaný.';
+      setTimeout(function(){ shareLabel.textContent = 'Sdílet klidnou chvíli'; }, 2600);
+    }
+    if (navigator.share){
+      navigator.share(shareData).catch(function(){});
+    } else if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(shareData.text + '\n' + shareData.url).then(copied).catch(function(){});
+    }
+  });
+
+  var installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installPrompt = e;
+    btnInstall.hidden = false;
+  });
+  btnInstall.addEventListener('click', function(){
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    installPrompt.userChoice.then(function(){ installPrompt = null; btnInstall.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function(){ btnInstall.hidden = true; });
+
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
 
   document.addEventListener('keydown', function(e){
     if (e.code === 'Space' && !/BUTTON|A/.test(document.activeElement.tagName)){
@@ -481,6 +571,7 @@
     }
   });
 
+  loadSettings();
   reset();
 })();
 </script>

@@ -8,7 +8,9 @@ Stačí se posadit, dýchat se sluncem a na chvíli zpomalit:
 - na výběr 1, 2 nebo 3 minuty,
 - jemná věta ke každému dechu,
 - volitelný tichý zvuk zvonku,
-- pauza a restart.
+- pauza a restart,
+- sdílení klidné chvíle jedním tlačítkem,
+- uložení na plochu mobilu a zapamatování zvolené délky a zvuku.
 
 ▶️ **Vyzkoušet:** https://314pap.github.io/slunce-v-dusi/
 
