@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Slunce v duši — 1 minuta klidu</title>
+<meta name="description" content="Slunce v duši: jedna minuta klidného dýchání. Nádech na čtyři, výdech na šest." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#bfe3f2;
+    --sky-mid:#f7e3b8;
+    --sky-low:#ffd9a8;
+    --ink:#2b2a3a;
+    --ink-soft:#5a5870;
+    --card:rgba(255,255,255,.55);
+    --card-border:rgba(255,255,255,.75);
+    --sun-core:#fff3c4;
+    --sun-mid:#ffcf6e;
+    --sun-edge:#ff9e57;
+    --sun-glow:rgba(255,176,84,.55);
+    --hill-1:#8fb8a8;
+    --hill-2:#5e8f7e;
+    --hill-3:#3d6b5c;
+    --accent:#c75b28;
+    --accent-ink:#ffffff;
+    --chip-bg:rgba(255,255,255,.55);
+    --chip-on:#2b2a3a;
+    --chip-on-ink:#ffe9bd;
+    --ring-track:rgba(43,42,58,.14);
+    --shadow:0 18px 44px rgba(122,72,20,.20);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky-top:#10142e;
+      --sky-mid:#2a2a52;
+      --sky-low:#6b4460;
+      --ink:#f6ecd9;
+      --ink-soft:#c9c2d8;
+      --card:rgba(24,26,52,.52);
+      --card-border:rgba(255,233,189,.22);
+      --sun-core:#fff6d8;
+      --sun-mid:#ffd27a;
+      --sun-edge:#ff9a5c;
+      --sun-glow:rgba(255,170,80,.42);
+      --hill-1:#2e3d5c;
+      --hill-2:#22304c;
+      --hill-3:#16213a;
+      --accent:#ffb35c;
+      --accent-ink:#2b1c0e;
+      --chip-bg:rgba(255,255,255,.10);
+      --chip-on:#ffe9bd;
+      --chip-on-ink:#2b2a3a;
+      --ring-track:rgba(255,233,189,.18);
+      --shadow:0 18px 44px rgba(0,0,0,.38);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    min-height:100svh;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 52%,var(--sky-low) 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+  @media (prefers-color-scheme: dark){ .stars{opacity:1} }
+  .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffeec2;opacity:.75}
+  .hills{position:fixed;left:0;right:0;bottom:0;width:100%;height:min(30svh,260px);pointer-events:none;display:block}
+  main{
+    position:relative;z-index:2;
+    max-width:640px;margin:0 auto;
+    padding:28px 20px 150px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+  }
+  .brand{
+    display:flex;align-items:center;gap:9px;
+    font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .brand svg{width:20px;height:20px;color:var(--accent)}
+  h1{
+    font-family:"Lora",Georgia,serif;font-weight:600;
+    font-size:clamp(38px,9vw,56px);line-height:1.05;margin:14px 0 8px;letter-spacing:-.01em;
+  }
+  .lede{margin:0;color:var(--ink-soft);font-size:16.5px;line-height:1.55;max-width:42ch;font-weight:600}
+  .lede strong{color:var(--ink)}
+
+  /* --- sun stage --- */
+  .stage{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:26px 0 6px;display:grid;place-items:center}
+  .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .track{fill:none;stroke:var(--ring-track);stroke-width:5}
+  .ring .prog{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+  .rays{
+    position:absolute;inset:6%;border-radius:50%;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, var(--sun-glow) 0deg 3deg, transparent 3deg 18deg);
+    -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 78%,transparent 80%);
+            mask:radial-gradient(circle,transparent 58%,#000 60%,#000 78%,transparent 80%);
+    animation:spin 90s linear infinite;opacity:.8;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sun{
+    width:62%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,var(--sun-core) 0%,var(--sun-mid) 52%,var(--sun-edge) 100%);
+    box-shadow:0 0 60px 18px var(--sun-glow),0 0 140px 50px var(--sun-glow);
+    transform:scale(.86);
+    will-change:transform;
+    display:grid;place-items:center;
+  }
+  .sun-inner{text-align:center;padding:0 12%}
+  .phase{
+    font-family:"Lora",Georgia,serif;font-style:italic;font-weight:600;
+    font-size:clamp(24px,6.4vw,32px);color:#5a3410;line-height:1.15;margin:0;
+  }
+  .count{font-size:15px;font-weight:800;letter-spacing:.08em;color:#8a5a1e;margin-top:5px;font-variant-numeric:tabular-nums}
+  body.done .sun{animation:breathe-soft 4.5s ease-in-out infinite}
+  @keyframes breathe-soft{0%,100%{transform:scale(.94)}50%{transform:scale(1.02)}}
+
+  .phrase{min-height:28px;margin:14px 0 0;font-family:"Lora",Georgia,serif;font-style:italic;font-size:19px;color:var(--ink)}
+  .meta{margin-top:6px;font-size:13.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+  /* --- controls --- */
+  .controls{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+  .btn-main{
+    appearance:none;border:0;cursor:pointer;
+    min-height:58px;padding:0 42px;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:inherit;font-size:18px;font-weight:800;letter-spacing:.01em;
+    box-shadow:var(--shadow);
+    display:inline-flex;align-items:center;gap:11px;
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .btn-main:hover{filter:brightness(1.06)}
+  .btn-main:active{transform:scale(.97)}
+  .btn-main:focus-visible,.chip:focus-visible,.btn-ghost:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .btn-main svg{width:20px;height:20px;flex:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .chip{
+    appearance:none;cursor:pointer;min-height:44px;padding:0 20px;border-radius:999px;
+    border:1.5px solid var(--card-border);background:var(--chip-bg);color:var(--ink);
+    font-family:inherit;font-size:15px;font-weight:800;backdrop-filter:blur(8px);
+    transition:background .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:transparent}
+  .chip:disabled{opacity:.45;cursor:default}
+  .btn-ghost{
+    appearance:none;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;
+    border:1.5px solid var(--card-border);background:transparent;color:var(--ink);
+    font-family:inherit;font-size:14.5px;font-weight:700;
+    display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(8px);
+  }
+  .btn-ghost svg{width:17px;height:17px}
+  .btn-ghost[aria-pressed="true"]{background:var(--chip-bg)}
+
+  .how{
+    margin-top:34px;background:var(--card);border:1px solid var(--card-border);
+    border-radius:22px;padding:20px 22px;backdrop-filter:blur(10px);
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;box-shadow:var(--shadow);
+  }
+  .how div{text-align:center}
+  .how b{display:block;font-family:"Lora",Georgia,serif;font-size:26px;font-weight:600;line-height:1}
+  .how span{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.35}
+  .tip{margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.6;font-weight:600;max-width:44ch}
+  footer{margin-top:36px;text-align:center}
+  footer .sig{font-family:"Lora",Georgia,serif;font-size:18px;line-height:1.45}
+  footer a{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin-top:4px;
+    color:var(--ink-soft);font-size:14px;font-weight:700;text-underline-offset:4px;
+  }
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:420px){
+    main{padding-top:20px}
+    .how{padding:16px 12px;gap:8px}
+    .how b{font-size:22px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rays{animation:none}
+    body.done .sun{animation:none}
+    .btn-main{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true" id="stars"></div>
+
+<svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="var(--hill-1)" opacity=".55" d="M0,190 C240,110 420,230 720,160 C1020,90 1200,200 1440,140 L1440,320 L0,320 Z"/>
+  <path fill="var(--hill-2)" opacity=".75" d="M0,245 C260,175 520,285 820,225 C1080,175 1260,260 1440,215 L1440,320 L0,320 Z"/>
+  <path fill="var(--hill-3)" d="M0,292 C300,240 620,318 940,278 C1180,248 1320,300 1440,272 L1440,320 L0,320 Z"/>
+</svg>
+
+<main>
+  <p class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+    1 minuta klidu
+  </p>
+  <h1>Slunce v duši</h1>
+  <p class="lede">Sedni si pohodlně, uvolni ramena a <strong>následuj slunce</strong>. Když roste, nadechuj se. Když klesá, pomalu vydechuj.</p>
+
+  <div class="stage" aria-hidden="true">
+    <svg class="ring" viewBox="0 0 200 200">
+      <circle class="track" cx="100" cy="100" r="94"/>
+      <circle class="prog" id="ringProg" cx="100" cy="100" r="94"/>
+    </svg>
+    <div class="rays"></div>
+    <div class="sun" id="sun">
+      <div class="sun-inner">
+        <p class="phase" id="phase">Připraven?</p>
+        <div class="count" id="count">1:00</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="phrase" id="phrase">Jedna minuta jen pro tebe.</p>
+  <p class="meta" id="meta">Nádech 4 · Výdech 6 · 6 dechů</p>
+  <p class="sr-only" role="status" aria-live="polite" id="live"></p>
+
+  <div class="controls">
+    <button class="btn-main" id="btnMain" type="button">
+      <svg id="btnIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <span id="btnLabel">Začít minutu klidu</span>
+    </button>
+
+    <div class="row" role="group" aria-label="Délka cvičení">
+      <button class="chip" type="button" data-min="1" aria-pressed="true">1 minuta</button>
+      <button class="chip" type="button" data-min="2" aria-pressed="false">2 minuty</button>
+      <button class="chip" type="button" data-min="3" aria-pressed="false">3 minuty</button>
+    </div>
+
+    <div class="row">
+      <button class="btn-ghost" id="btnSound" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path id="soundWaves" d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10" opacity=".25"/></svg>
+        <span id="soundLabel">Zvuk vypnutý</span>
+      </button>
+      <button class="btn-ghost" id="btnReset" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+        Začít znovu
+      </button>
+    </div>
+  </div>
+
+  <section class="how" aria-label="Jak cvičení funguje">
+    <div><b>4 s</b><span>nádech<br>nosem</span></div>
+    <div><b>6 s</b><span>výdech<br>pomalu ven</span></div>
+    <div><b id="breathsStat">6×</b><span>klidných<br>dechů</span></div>
+  </section>
+
+  <p class="tip">Delší výdech než nádech tělu říká, že je v bezpečí. Nemusíš dýchat zhluboka ani na sílu — stačí jemně, vlastním tempem. Když se ti zatočí hlava, vrať se k běžnému dechu.</p>
+
+  <footer>
+    <div class="sig">Pipap<br>Slunce v duši ☀️</div>
+    <a href="https://www.facebook.com/pipap.tvorba" target="_blank" rel="noopener">Pipap – nástroje srdcem i kódem na Facebooku</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var IN = 4, OUT = 6, CYCLE = IN + OUT;
+  var phrases = [
+    "Uvolni ramena a čelist.",
+    "Nech myšlenky jen projít kolem.",
+    "Vnímej, jak se tělo zklidňuje.",
+    "Nic nemusíš. Jen dýchej.",
+    "S každým výdechem pouštěj napětí.",
+    "Slunce v duši. Jsi tady a teď."
+  ];
+
+  var sun = document.getElementById('sun'),
+      phaseEl = document.getElementById('phase'),
+      countEl = document.getElementById('count'),
+      phraseEl = document.getElementById('phrase'),
+      metaEl = document.getElementById('meta'),
+      liveEl = document.getElementById('live'),
+      ring = document.getElementById('ringProg'),
+      btnMain = document.getElementById('btnMain'),
+      btnLabel = document.getElementById('btnLabel'),
+      btnIcon = document.getElementById('btnIcon'),
+      btnReset = document.getElementById('btnReset'),
+      btnSound = document.getElementById('btnSound'),
+      soundLabel = document.getElementById('soundLabel'),
+      soundWaves = document.getElementById('soundWaves'),
+      breathsStat = document.getElementById('breathsStat'),
+      chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+
+  var CIRC = 2 * Math.PI * 94;
+  ring.style.strokeDasharray = CIRC;
+  ring.style.strokeDashoffset = CIRC;
+
+  // stars (dark mode decoration)
+  var starsBox = document.getElementById('stars'), seed = 7;
+  for (var i = 0; i < 70; i++){
+    seed = (seed * 16807) % 2147483647;
+    var x = seed % 1000 / 10;
+    seed = (seed * 16807) % 2147483647;
+    var y = seed % 550 / 10;
+    var s = document.createElement('i');
+    s.style.left = x + '%'; s.style.top = y + '%';
+    s.style.opacity = (0.35 + (seed % 60) / 100).toFixed(2);
+    starsBox.appendChild(s);
+  }
+
+  var total = 60;            // seconds
+  var state = 'idle';        // idle | running | paused | done
+  var elapsedBase = 0;       // seconds accumulated before current run segment
+  var startedAt = 0;         // performance.now() of current segment
+  var raf = null;
+  var lastPhase = null, lastCycle = -1;
+  var soundOn = false, audioCtx = null;
+
+  function fmt(sec){
+    sec = Math.max(0, Math.ceil(sec));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function ease(t){ return 0.5 - 0.5 * Math.cos(Math.PI * t); } // smooth in-out
+
+  function render(elapsed){
+    var remain = total - elapsed;
+    countEl.textContent = fmt(remain);
+    ring.style.strokeDashoffset = CIRC * (1 - Math.min(1, elapsed / total));
+    if (state === 'done' || state === 'idle') return;
+
+    var cycleIdx = Math.min(Math.floor(elapsed / CYCLE), total / CYCLE - 1);
+    var inCycle = elapsed - cycleIdx * CYCLE;
+    var phase, scale;
+    if (inCycle < IN){
+      phase = 'Nádech';
+      scale = 0.86 + 0.26 * ease(inCycle / IN);
+    } else {
+      phase = 'Výdech';
+      scale = 1.12 - 0.26 * ease((inCycle - IN) / OUT);
+    }
+    sun.style.transform = 'scale(' + scale.toFixed(4) + ')';
+
+    if (phase !== lastPhase){
+      lastPhase = phase;
+      phaseEl.textContent = phase;
+      liveEl.textContent = phase;
+      if (state === 'running') tone(phase === 'Nádech' ? 523.25 : 392.00, 1.6, 0.055);
+    }
+    if (cycleIdx !== lastCycle){
+      lastCycle = cycleIdx;
+      phraseEl.textContent = phrases[cycleIdx % phrases.length];
+      metaEl.textContent = 'Dech ' + (cycleIdx + 1) + ' z ' + (total / CYCLE) + ' · zbývá ' + fmt(remain);
+    } else if (state === 'running' || state === 'paused'){
+      metaEl.textContent = 'Dech ' + (cycleIdx + 1) + ' z ' + (total / CYCLE) + ' · zbývá ' + fmt(remain);
+    }
+  }
+
+  function tick(now){
+    if (state !== 'running') return;
+    var elapsed = elapsedBase + (now - startedAt) / 1000;
+    if (elapsed >= total){ finish(); return; }
+    render(elapsed);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function setMain(label, iconPath){
+    btnLabel.textContent = label;
+    btnIcon.innerHTML = iconPath;
+  }
+  var ICON_PLAY = '<path d="M8 5.5v13l11-6.5z"/>';
+  var ICON_PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
+
+  function lockChips(lock){
+    chips.forEach(function(c){ c.disabled = lock; });
+  }
+
+  function start(){
+    if (soundOn) ensureAudio();
+    state = 'running';
+    document.body.classList.remove('done');
+    startedAt = performance.now();
+    setMain('Pozastavit', ICON_PAUSE);
+    btnReset.hidden = false;
+    lockChips(true);
+    raf = requestAnimationFrame(tick);
+  }
+  function pause(){
+    elapsedBase += (performance.now() - startedAt) / 1000;
+    state = 'paused';
+    if (raf) cancelAnimationFrame(raf);
+    phaseEl.textContent = 'Pauza';
+    liveEl.textContent = 'Pozastaveno';
+    setMain('Pokračovat', ICON_PLAY);
+    render(elapsedBase);
+  }
+  function finish(){
+    state = 'done';
+    elapsedBase = total;
+    if (raf) cancelAnimationFrame(raf);
+    document.body.classList.add('done');
+    sun.style.transform = '';
+    phaseEl.textContent = 'Hotovo';
+    countEl.textContent = '0:00';
+    ring.style.strokeDashoffset = 0;
+    phraseEl.textContent = 'Krásná práce. Slunce v duši ☀️';
+    metaEl.textContent = 'Dokončeno · ' + (total / CYCLE) + ' klidných dechů';
+    liveEl.textContent = 'Hotovo. Minuta klidu je u konce.';
+    setMain('Ještě jednou', ICON_PLAY);
+    btnReset.hidden = true;
+    lockChips(false);
+    tone(523.25, 2.2, 0.06);
+    setTimeout(function(){ tone(783.99, 2.8, 0.05); }, 350);
+    if (navigator.vibrate) navigator.vibrate([60, 80, 60]);
+  }
+  function reset(toIdle){
+    if (raf) cancelAnimationFrame(raf);
+    state = 'idle';
+    elapsedBase = 0; lastPhase = null; lastCycle = -1;
+    document.body.classList.remove('done');
+    sun.style.transform = 'scale(0.86)';
+    phaseEl.textContent = 'Připraven?';
+    countEl.textContent = fmt(total);
+    ring.style.strokeDashoffset = CIRC;
+    phraseEl.textContent = total === 60 ? 'Jedna minuta jen pro tebe.' : 'Chvilka klidu jen pro tebe.';
+    metaEl.textContent = 'Nádech 4 · Výdech 6 · ' + (total / CYCLE) + ' dechů';
+    breathsStat.textContent = (total / CYCLE) + '×';
+    setMain(total === 60 ? 'Začít minutu klidu' : 'Začít', ICON_PLAY);
+    btnReset.hidden = true;
+    lockChips(false);
+  }
+
+  btnMain.addEventListener('click', function(){
+    if (state === 'idle') start();
+    else if (state === 'running') pause();
+    else if (state === 'paused'){ lastPhase = null; start(); }
+    else if (state === 'done'){ reset(); start(); }
+  });
+  btnReset.addEventListener('click', function(){ reset(); });
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      if (state === 'running' || state === 'paused') return;
+      chips.forEach(function(c){ c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      total = parseInt(chip.getAttribute('data-min'), 10) * 60;
+      reset();
+    });
+  });
+
+  // --- gentle bell tones (WebAudio, only after user tap) ---
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone(freq, dur, vol){
+    if (!soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  btnSound.addEventListener('click', function(){
+    soundOn = !soundOn;
+    btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundLabel.textContent = soundOn ? 'Zvuk zapnutý' : 'Zvuk vypnutý';
+    soundWaves.setAttribute('opacity', soundOn ? '1' : '.25');
+    if (soundOn){ ensureAudio(); tone(659.25, 1.4, 0.05); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.code === 'Space' && !/BUTTON|A/.test(document.activeElement.tagName)){
+      e.preventDefault();
+      btnMain.click();
+    }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>
